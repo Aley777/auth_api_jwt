@@ -1,9 +1,20 @@
 const User = require("../models/user");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const { validationResult } = require("express-validator");
 
 const register = async (req, res) => {
   try {
+
+    const errors = validationResult(req);
+
+if (!errors.isEmpty()) {
+  return res.status(400).json({
+    success: false,
+    errors: errors.array(),
+  });
+}
+
     const { name, email, password } = req.body;
 
     // Aynı email var mı?
