@@ -3,17 +3,18 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const { validationResult } = require("express-validator");
 
-const register = async (req, res) => {
+// REGISTER
+const register = async (req, res, next) => {
   try {
-
+    // Validation kontrolü
     const errors = validationResult(req);
 
-if (!errors.isEmpty()) {
-  return res.status(400).json({
-    success: false,
-    errors: errors.array(),
-  });
-}
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        success: false,
+        errors: errors.array(),
+      });
+    }
 
     const { name, email, password } = req.body;
 
@@ -30,14 +31,14 @@ if (!errors.isEmpty()) {
     // Şifreyi hashle
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Kullanıcıyı oluştur
+    // Kullanıcı oluştur
     const user = await User.create({
       name,
       email,
       password: hashedPassword,
     });
 
-    // Şifreyi response'ta göstermeyelim
+    // Response'ta şifreyi gönderme
     const userResponse = {
       _id: user._id,
       name: user.name,
@@ -51,14 +52,12 @@ if (!errors.isEmpty()) {
       user: userResponse,
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+    next(error);
   }
 };
 
-const login = async (req, res) => {
+// LOGIN
+const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
@@ -82,7 +81,7 @@ const login = async (req, res) => {
       });
     }
 
-    // Token oluştur
+    // JWT oluştur
     const token = jwt.sign(
       {
         id: user._id,
@@ -98,24 +97,25 @@ const login = async (req, res) => {
       message: "Login successful",
       token,
     });
-
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+    next(error);
   }
 };
 
-const getProfile = async (req, res) => {
-  res.status(200).json({
-    success: true,
-    user: req.user,
-  });
+// PROFILE
+const getProfile = async (req, res, next) => {
+  try {
+    res.status(200).json({
+      success: true,
+      user: req.user,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 module.exports = {
   register,
   login,
-  getProfile
+  getProfile,
 };

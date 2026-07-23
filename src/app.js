@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 
 const authRoutes = require("./routes/authRoutes");
+const errorHandler = require("./middleware/errorMiddleware");
 
 const app = express();
 
@@ -16,5 +17,8 @@ app.get("/", (req, res) => {
     message: "Auth API is running 🚀",
   });
 });
+
+// En son middleware olmalı
+app.use(errorHandler);
 
 module.exports = app;
