@@ -8,9 +8,16 @@ const {
   register,
   login,
   getProfile,
+  updateProfile,
+  changePassword,
 } = require("../controllers/authController");
 
-const { registerValidator, loginValidator, } = require("../validators/authValidator");
+const {
+  registerValidator,
+  loginValidator,
+  updateProfileValidator,
+  changePasswordValidator,
+} = require("../validators/authValidator");
 
 /**
  * @swagger
@@ -41,9 +48,22 @@ const { registerValidator, loginValidator, } = require("../validators/authValida
  */
 
 router.post("/register", registerValidator, register);
-
 router.post("/login", loginValidator, login);
 
 router.get("/profile", protect, getProfile);
+
+router.patch(
+  "/profile",
+  protect,
+  updateProfileValidator,
+  updateProfile
+);
+
+router.patch(
+  "/change-password",
+  protect,
+  changePasswordValidator,
+  changePassword
+);
 
 module.exports = router;
