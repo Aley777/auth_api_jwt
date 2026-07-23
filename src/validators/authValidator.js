@@ -1,5 +1,6 @@
 const { body } = require("express-validator");
 
+// Register Validation
 const registerValidator = [
   body("name")
     .trim()
@@ -7,6 +8,7 @@ const registerValidator = [
     .withMessage("Name is required"),
 
   body("email")
+    .trim()
     .isEmail()
     .withMessage("Please enter a valid email")
     .normalizeEmail(),
@@ -16,6 +18,20 @@ const registerValidator = [
     .withMessage("Password must be at least 6 characters"),
 ];
 
+// Login Validation
+const loginValidator = [
+  body("email")
+    .trim()
+    .isEmail()
+    .withMessage("Please enter a valid email")
+    .normalizeEmail(),
+
+  body("password")
+    .notEmpty()
+    .withMessage("Password is required"),
+];
+
 module.exports = {
   registerValidator,
+  loginValidator,
 };
