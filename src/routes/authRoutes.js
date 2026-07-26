@@ -13,6 +13,7 @@ const {
   changePassword,
   deleteProfile,
   getAllUsers,
+  logout,
 } = require("../controllers/authController");
 
 const {
@@ -205,5 +206,20 @@ router.get(
     authorize("admin"),
     getAllUsers
 );
+
+/**
+ * @swagger
+ * /api/auth/logout:
+ *   post:
+ *     summary: Logout current user
+ *     tags: [Authentication]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Logged out successfully
+ */
+
+router.post("/logout", protect, logout);
 
 module.exports = router;
