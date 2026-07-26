@@ -14,6 +14,7 @@ const {
   deleteProfile,
   getAllUsers,
   logout,
+  refreshAccessToken,
 } = require("../controllers/authController");
 
 const {
@@ -221,5 +222,32 @@ router.get(
  */
 
 router.post("/logout", protect, logout);
+
+/**
+ * @swagger
+ * /api/auth/refresh-token:
+ *   post:
+ *     summary: Generate a new access token using refresh token
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - refreshToken
+ *             properties:
+ *               refreshToken:
+ *                 type: string
+ *                 example: eyJhbGciOiJIUzI1NiIs...
+ *     responses:
+ *       200:
+ *         description: New access token generated
+ *       401:
+ *         description: Invalid refresh token
+ */
+
+router.post("/refresh-token", refreshAccessToken);
 
 module.exports = router;

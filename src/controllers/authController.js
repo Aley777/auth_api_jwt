@@ -1,7 +1,9 @@
 const User = require("../models/user");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 const { validationResult } = require("express-validator");
 const generateAccessToken = require("../utils/generateAccessToken");
+const generateRefreshToken = require("../utils/generateRefreshToken");
 
 // REGISTER
 const register = async (req, res, next) => {
@@ -24,7 +26,7 @@ const register = async (req, res, next) => {
     if (existingUser) {
       return res.status(400).json({
         success: false,
-        errors: errors.array(),
+        message: "Email already exists",
       });
     }
 
@@ -83,11 +85,13 @@ const login = async (req, res, next) => {
 
     // JWT oluştur
     const accessToken = generateAccessToken(user._id);
+    const refreshToken = generateRefreshToken(user._id);
 
     res.status(200).json({
       success: true,
       message: "Login successful",
       accessToken,
+      refreshToken,
     });
 
   } catch (error) {
@@ -272,6 +276,37 @@ const logout = async (req, res, next) => {
   }
 };
 
+const refreshAccessToken = async (req, res, next) => {
+  try {
+    const { refreshToken } = req.body;
+
+    if (!refreshToken) {
+      return res.status(400).json({
+        success: false,
+        message: "Refresh token is required",
+      });
+    }
+
+    const decoded = jwt.verify(
+      refreshToken,
+      process.env.JWT_REFRESH_SECRET
+    );
+
+    const accessToken = generateAccessToken(decoded.id);
+
+    res.status(200).json({
+      success: true,
+      accessToken,
+    });
+
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      message: "Invalid refresh token",
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
@@ -281,4 +316,5 @@ module.exports = {
   deleteProfile,
   getAllUsers,
   logout,
+  refreshAccessToken,
 };
