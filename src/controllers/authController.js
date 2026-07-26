@@ -1,7 +1,7 @@
 const User = require("../models/user");
 const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
 const { validationResult } = require("express-validator");
+const generateAccessToken = require("../utils/generateAccessToken");
 
 // REGISTER
 const register = async (req, res, next) => {
@@ -82,21 +82,14 @@ const login = async (req, res, next) => {
     }
 
     // JWT oluştur
-    const token = jwt.sign(
-      {
-        id: user._id,
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "1d",
-      }
-    );
+    const accessToken = generateAccessToken(user._id);
 
     res.status(200).json({
       success: true,
       message: "Login successful",
-      token,
+      accessToken,
     });
+
   } catch (error) {
     next(error);
   }
