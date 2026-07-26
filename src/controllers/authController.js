@@ -87,6 +87,9 @@ const login = async (req, res, next) => {
     const accessToken = generateAccessToken(user._id);
     const refreshToken = generateRefreshToken(user._id);
 
+    user.refreshToken = refreshToken;
+    await user.save();
+
     res.status(200).json({
       success: true,
       message: "Login successful",
@@ -267,15 +270,22 @@ const getAllUsers = async (req, res, next) => {
 // LOGOUT
 const logout = async (req, res, next) => {
   try {
+    const user = await User.findById(req.user._id);
+
+    if (user) {
+      user.refreshToken = null;
+      await user.save();
+    }
+
     res.status(200).json({
       success: true,
       message: "Logged out successfully",
     });
+
   } catch (error) {
     next(error);
   }
 };
-
 const refreshAccessToken = async (req, res, next) => {
   try {
     const { refreshToken } = req.body;
@@ -291,6 +301,15 @@ const refreshAccessToken = async (req, res, next) => {
       refreshToken,
       process.env.JWT_REFRESH_SECRET
     );
+
+    const user = await User.findById(decoded.id);
+
+if (!user || user.refreshToken !== refreshToken) {
+  return res.status(401).json({
+    success: false,
+    message: "Invalid refresh token",
+  });
+}
 
     const accessToken = generateAccessToken(decoded.id);
 
