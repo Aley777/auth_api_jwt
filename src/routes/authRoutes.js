@@ -3,6 +3,7 @@ const express = require("express");
 const router = express.Router();
 
 const protect = require("../middleware/authMiddleware");
+const authorize = require("../middleware/roleMiddleware");
 
 const {
   register,
@@ -10,6 +11,8 @@ const {
   getProfile,
   updateProfile,
   changePassword,
+  deleteProfile,
+  getAllUsers,
 } = require("../controllers/authController");
 
 const {
@@ -51,6 +54,12 @@ router.post("/register", registerValidator, register);
 router.post("/login", loginValidator, login);
 
 router.get("/profile", protect, getProfile);
+router.get(
+    "/users",
+    protect,
+    authorize("admin"),
+    getAllUsers
+);
 
 router.patch(
   "/profile",
@@ -65,5 +74,7 @@ router.patch(
   changePasswordValidator,
   changePassword
 );
+
+router.delete("/profile", protect, deleteProfile);
 
 module.exports = router;
