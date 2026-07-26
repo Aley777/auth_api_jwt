@@ -59,8 +59,18 @@ const register = async (req, res, next) => {
 };
 
 // LOGIN
-const login = async (req, res, next) => {
+  const login = async (req, res, next) => {
   try {
+
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        success: false,
+        errors: errors.array(),
+      });
+    }
+
     const { email, password } = req.body;
 
     // Kullanıcı var mı?
@@ -83,12 +93,8 @@ const login = async (req, res, next) => {
       });
     }
 
-    // JWT oluştur
     const accessToken = generateAccessToken(user._id);
     const refreshToken = generateRefreshToken(user._id);
-
-    user.refreshToken = refreshToken;
-    await user.save();
 
     res.status(200).json({
       success: true,
