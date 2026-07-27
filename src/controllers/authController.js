@@ -94,14 +94,17 @@ const register = async (req, res, next) => {
     }
 
     const accessToken = generateAccessToken(user._id);
-    const refreshToken = generateRefreshToken(user._id);
+const refreshToken = generateRefreshToken(user._id);
 
-    res.status(200).json({
-      success: true,
-      message: "Login successful",
-      accessToken,
-      refreshToken,
-    });
+// Refresh token'ı kullanıcıya kaydet
+user.refreshToken = refreshToken;
+await user.save();
+
+res.status(200).json({
+  success: true,
+  accessToken,
+  refreshToken,
+});
 
   } catch (error) {
     next(error);
